@@ -43,6 +43,16 @@ spec:
           image: moby/buildkit:v0.18.2
           args: [--addr, "unix:///run/buildkit/buildkitd.sock", --addr, "tcp://0.0.0.0:1234", --config, /etc/buildkit/buildkitd.toml]
           securityContext: { privileged: true }
+          # The image sets BUILDKIT_SETUP_CGROUPV2_ROOT=1: buildkitd moves
+          # itself to the cgroup /init, and a privileged pod here sees the
+          # node's cgroup root, so it leaves its container's. On a node whose
+          # kubelet uses systemd's cgroups the container then looks ended:
+          # the kubelet starts another, which cannot take buildkitd.lock from
+          # the one still running (CrashLoopBackOff, 2026-11-28 and 29).
+          # With 0 it stays in its container, and builds still run (tried on
+          # 2026-11-29).
+          env:
+            - { name: BUILDKIT_SETUP_CGROUPV2_ROOT, value: "0" }
           ports: [{ containerPort: 1234, protocol: TCP }]
           readinessProbe:
             exec: { command: [buildctl, debug, workers] }
