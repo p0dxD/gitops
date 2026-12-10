@@ -1,0 +1,39 @@
+# rendimiento add-on. Edit here or on the Add-ons page; pushes to the default branch sync it.
+category: mirrors
+createNamespace: true
+description: 'Keeps the images builds and steps pull from Docker Hub, GitHub, Quay
+  and Microsoft''s registry: each is downloaded once, on demand.'
+helm:
+  chart: zot
+  repo: https://zotregistry.dev/helm-charts
+  version: 0.2.0
+name: espejo-imagenes
+namespace: espejos
+prune: true
+title: Image mirror (zot)
+values:
+  configFiles:
+    config.json: |-
+      {
+        "storage": { "rootDirectory": "/var/lib/registry", "gc": true, "dedupe": true },
+        "http": { "address": "0.0.0.0", "port": "5000" },
+        "log": { "level": "info" },
+        "extensions": {
+          "sync": {
+            "enable": true,
+            "registries": [
+              { "urls": ["https://registry-1.docker.io"], "onDemand": true, "tlsVerify": true, "maxRetries": 3, "retryDelay": "5s", "pollInterval": "24h" },
+              { "urls": ["https://ghcr.io"], "onDemand": true, "tlsVerify": true, "maxRetries": 3, "retryDelay": "5s", "pollInterval": "24h" },
+              { "urls": ["https://quay.io"], "onDemand": true, "tlsVerify": true, "maxRetries": 3, "retryDelay": "5s", "pollInterval": "24h" },
+              { "urls": ["https://mcr.microsoft.com"], "onDemand": true, "tlsVerify": true, "maxRetries": 3, "retryDelay": "5s", "pollInterval": "24h" }
+            ]
+          }
+        }
+      }
+  mountConfig: true
+  persistence: true
+  pvc:
+    storage: 50Gi
+    storageClassName: longhorn-cache
+  service:
+    type: ClusterIP
