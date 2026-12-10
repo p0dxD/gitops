@@ -11,6 +11,21 @@ data:
     [registry."registry.cube.local:5000"]
       insecure = true
 
+    # The image mirror (zot, add-on espejo-imagenes in the namespace espejos;
+    # rendimiento encargo 114): base images come from home once it has them,
+    # and from the registry itself when it does not answer. zot speaks plain
+    # HTTP, so http = true is right here, unlike the registry above.
+    [registry."docker.io"]
+      mirrors = ["espejo-imagenes-zot.espejos.svc.cluster.local:5000"]
+    [registry."ghcr.io"]
+      mirrors = ["espejo-imagenes-zot.espejos.svc.cluster.local:5000"]
+    [registry."quay.io"]
+      mirrors = ["espejo-imagenes-zot.espejos.svc.cluster.local:5000"]
+    [registry."mcr.microsoft.com"]
+      mirrors = ["espejo-imagenes-zot.espejos.svc.cluster.local:5000"]
+    [registry."espejo-imagenes-zot.espejos.svc.cluster.local:5000"]
+      http = true
+
     [worker.oci]
       gc = true
       # Units matter: BuildKit >= 0.17 reads a bare number as bytes (the old
