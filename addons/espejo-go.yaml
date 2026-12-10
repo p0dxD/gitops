@@ -1,0 +1,20 @@
+# rendimiento add-on. Edit here or on the Add-ons page; pushes to the default branch sync it.
+category: mirrors
+createNamespace: true
+description: Keeps the Go modules builds download, and answers for their checksums
+  too.
+helm:
+  chart: athens-proxy
+  repo: https://gomods.github.io/athens-charts
+  version: 0.19.0
+name: espejo-go
+namespace: espejos
+prune: true
+title: Go module mirror (Athens)
+values:
+  storage:
+    disk:
+      persistence:
+        enabled: true
+        size: 20Gi
+        storageClass: longhorn-cache
