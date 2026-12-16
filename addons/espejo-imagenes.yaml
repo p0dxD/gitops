@@ -12,6 +12,13 @@ namespace: espejos
 prune: true
 title: Image mirror (zot)
 values:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: rendimiento.ai/solo-ia
+            operator: DoesNotExist
   configFiles:
     config.json: |-
       {
