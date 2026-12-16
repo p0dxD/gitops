@@ -12,6 +12,13 @@ namespace: espejos
 prune: true
 title: npm mirror (Verdaccio)
 values:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: rendimiento.ai/solo-ia
+            operator: DoesNotExist
   persistence:
     size: 20Gi
     storageClass: longhorn-cache
