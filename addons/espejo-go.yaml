@@ -12,6 +12,13 @@ namespace: espejos
 prune: true
 title: Go module mirror (Athens)
 values:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: rendimiento.ai/solo-ia
+            operator: DoesNotExist
   storage:
     disk:
       persistence:
