@@ -1,0 +1,51 @@
+# rendimiento add-on. Edit here or on the Add-ons page; pushes to the default branch sync it.
+category: mirrors
+createNamespace: true
+description: Keeps the Maven packages builds download.
+helm:
+  chart: reposilite
+  repo: https://helm.reposilite.com
+  version: 1.4.8
+name: espejo-maven
+namespace: espejos
+prune: true
+title: Maven mirror (Reposilite)
+values:
+  env:
+  - name: JAVA_OPTS
+    value: -Xmx64M
+  - name: REPOSILITE_OPTS
+    value: --shared-configuration=/app/data/rendimiento.shared.json
+  initContainers:
+  - command:
+    - sh
+    - -c
+    - printf '%s' "$AJUSTES" > /app/data/rendimiento.shared.json
+    env:
+    - name: AJUSTES
+      value: |
+        {
+          "maven": {
+            "repositories": [
+              {
+                "id": "releases",
+                "visibility": "PUBLIC",
+                "storagePolicy": "STRICT",
+                "resolutionCacheMaxEntries": 2048,
+                "proxied": [
+                  { "reference": "https://repo.maven.apache.org/maven2/", "store": true, "allowedExtensions": [], "connectTimeout": 5, "readTimeout": 60 }
+                ]
+              },
+              { "id": "snapshots", "visibility": "PUBLIC" },
+              { "id": "private", "visibility": "PRIVATE" }
+            ]
+          }
+        }
+    image: busybox:1.37
+    name: espejo-de-maven-central
+    volumeMounts:
+    - mountPath: /app/data
+      name: data
+  persistence:
+    size: 20Gi
+    storageClass: longhorn-cache
